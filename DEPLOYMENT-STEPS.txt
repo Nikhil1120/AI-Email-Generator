@@ -1,0 +1,457 @@
+================================================================================
+  AI EMAIL GENERATOR - COMPLETE DEPLOYMENT GUIDE
+================================================================================
+
+Project: AI Email Generator
+GitHub Repo: https://github.com/Nikhil1120/AI-Email-Generator
+Backend (Render): https://ai-email-generator-mqdy.onrender.com
+Frontend (GitHub Pages): https://nikhil1120.github.io/AI-Email-Generator/
+
+This project has TWO parts:
+  - Backend  -> Node.js + Express  -> folder: server/
+  - Frontend -> React + Vite       -> folder: client/
+
+AI used: Google Gemini API (model: gemini-2.0-flash)
+
+
+================================================================================
+PART 1: RUN BACKEND AND FRONTEND LOCALLY (ON YOUR COMPUTER)
+================================================================================
+
+STEP 1.1 - Open terminal in project folder
+-----------------------------------------
+Example (Windows PowerShell):
+
+  cd "A:\AI Email Project\AI Email Generator"
+
+
+STEP 1.2 - Install all dependencies
+------------------------------------
+Run these commands one by one:
+
+  npm install
+  npm --prefix client install
+  npm --prefix server install
+
+
+STEP 1.3 - Create backend environment file
+-------------------------------------------
+1. Go to folder: server/
+2. Copy file: .env.example
+3. Rename copy to: .env
+4. Open server/.env and set values like this:
+
+  PORT=5001
+  CLIENT_URL=http://localhost:5173
+  GEMINI_API_KEY=your_gemini_api_key_here
+  GEMINI_MODEL=gemini-2.0-flash
+
+Get Gemini API key from:
+  https://aistudio.google.com/app/apikey
+
+
+STEP 1.4 - Create frontend environment file
+----------------------------------------------
+1. Go to folder: client/
+2. Copy file: .env.example
+3. Rename copy to: .env
+4. Open client/.env and set:
+
+  VITE_API_URL=http://localhost:5001/api
+
+
+STEP 1.5 - Start BACKEND first (Terminal 1)
+--------------------------------------------
+From project root run:
+
+  npm run server:dev
+
+You should see:
+
+  API server:    http://localhost:5001
+  Swagger UI:    http://localhost:5001/api-docs
+  Health check:  http://localhost:5001/api/health
+
+
+STEP 1.6 - Test backend URL in browser
+---------------------------------------
+Open this link:
+
+  http://localhost:5001/api/health
+
+Expected response:
+
+  {"message":"Server is running."}
+
+If this works, backend is running correctly.
+
+
+STEP 1.7 - Start FRONTEND (Terminal 2)
+---------------------------------------
+Open a NEW terminal (keep backend running), then run:
+
+  cd "A:\AI Email Project\AI Email Generator"
+  npm run client:dev
+
+Open browser:
+
+  http://localhost:5173
+
+
+STEP 1.8 - Test full app locally
+---------------------------------
+1. Enter email purpose (example: "Write a leave request for 2 days")
+2. Select tone (example: Professional)
+3. Select length (example: Medium)
+4. Click "Generate Email"
+5. Subject and body should appear on the right side
+
+
+OPTIONAL - Run both with one command
+-------------------------------------
+From project root:
+
+  npm run dev
+
+This starts backend + frontend together.
+
+
+================================================================================
+PART 2: HOST BACKEND ON RENDER
+================================================================================
+
+STEP 2.1 - Push code to GitHub (if not already done)
+----------------------------------------------------
+  git add .
+  git commit -m "Your commit message"
+  git push origin main
+
+
+STEP 2.2 - Create Render Web Service
+-------------------------------------
+1. Open: https://dashboard.render.com
+2. Click: New +  ->  Web Service
+3. Connect GitHub account
+4. Select repo: AI-Email-Generator
+
+
+STEP 2.3 - Render settings (IMPORTANT)
+-----------------------------------------
+Use EXACT values below:
+
+  Name:           ai-email-generator-api
+  Region:         (any nearest region)
+  Branch:         main
+  Root Directory: server
+  Runtime:        Node
+  Build Command:  npm install
+  Start Command:  npm run start
+
+DO NOT use: npm run build
+(Backend has no build script. Only npm install is needed.)
+
+
+STEP 2.4 - Add environment variables on Render
+-----------------------------------------------
+In Render -> Environment, add:
+
+  GEMINI_API_KEY = your_gemini_api_key_here
+  GEMINI_MODEL   = gemini-2.0-flash
+  CLIENT_URL     = https://nikhil1120.github.io
+
+Note:
+  - CLIENT_URL is frontend origin (for CORS), not backend URL.
+  - Do not set PORT manually; Render sets it automatically.
+
+
+STEP 2.5 - Deploy backend
+--------------------------
+1. Click "Create Web Service" (or "Save Changes" + redeploy)
+2. Wait until status becomes "Live"
+
+
+STEP 2.6 - Test live backend URL
+---------------------------------
+Example backend base URL:
+
+  https://ai-email-generator-mqdy.onrender.com
+
+Test health endpoint:
+
+  https://ai-email-generator-mqdy.onrender.com/api/health
+
+Expected:
+
+  {"message":"Server is running."}
+
+API docs (Swagger):
+
+  https://ai-email-generator-mqdy.onrender.com/docs
+  (or /api-docs depending on your server route)
+
+
+================================================================================
+PART 3: USE RENDER URL IN FRONTEND
+================================================================================
+
+Important URL difference:
+  - API docs URL:  https://ai-email-generator-mqdy.onrender.com/docs
+  - API base URL:  https://ai-email-generator-mqdy.onrender.com/api   <-- use this in frontend
+
+Frontend calls:
+  POST https://ai-email-generator-mqdy.onrender.com/api/generate-email
+
+
+STEP 3.1 - Set production API URL
+----------------------------------
+File: client/.env.production
+
+  VITE_API_URL=https://ai-email-generator-mqdy.onrender.com/api
+
+
+STEP 3.2 - Set GitHub Pages base path
+--------------------------------------
+File: client/vite.config.js
+
+  base: '/AI-Email-Generator/'
+
+(Required because repo name is AI-Email-Generator)
+
+
+STEP 3.3 - Optional: test frontend with live backend locally
+---------------------------------------------------------------
+Create or edit file: client/.env
+
+  VITE_API_URL=https://ai-email-generator-mqdy.onrender.com/api
+
+Then run:
+
+  npm run client:dev
+
+Now local frontend uses live Render backend.
+
+
+STEP 3.4 - Build frontend locally (optional check)
+---------------------------------------------------
+  cd client
+  npm run build
+  npm run preview
+
+Preview URL is local only (not public GitHub URL).
+
+
+================================================================================
+PART 4: CREATE FRONTEND URL ON GITHUB (GITHUB PAGES)
+================================================================================
+
+Your final frontend URL will be:
+
+  https://nikhil1120.github.io/AI-Email-Generator/
+
+
+STEP 4.1 - One-time GitHub Pages setup
+---------------------------------------
+1. Open repo: https://github.com/Nikhil1120/AI-Email-Generator
+2. Go to Settings
+3. Left menu -> Pages
+4. Build and deployment -> Source -> select "GitHub Actions"
+
+
+STEP 4.2 - One-time Actions permission setup
+---------------------------------------------
+1. Settings -> Actions -> General
+2. Workflow permissions -> "Read and write permissions"
+3. Save
+
+
+STEP 4.3 - Ensure workflow file exists
+---------------------------------------
+File path in repo:
+
+  .github/workflows/deploy-pages.yml
+
+This workflow:
+  - builds client app
+  - deploys to GitHub Pages
+  - runs automatically on push to main
+
+
+STEP 4.4 - Push code to trigger deployment
+-------------------------------------------
+From project root:
+
+  git add .
+  git commit -m "Deploy frontend to GitHub Pages"
+  git push origin main
+
+
+STEP 4.5 - Check deployment in Actions tab
+-------------------------------------------
+1. Open GitHub repo -> Actions
+2. Click workflow: "Deploy GitHub Pages"
+3. Wait for jobs:
+     build  (green check)
+     deploy (green check)
+
+If first deploy asks for approval:
+  - click "Review deployments"
+  - approve "github-pages"
+
+
+STEP 4.6 - Get your live frontend URL
+--------------------------------------
+After successful deploy, open:
+
+  https://nikhil1120.github.io/AI-Email-Generator/
+
+Also visible in:
+  Settings -> Pages -> "Your site is live at ..."
+
+
+STEP 4.7 - Final production test
+---------------------------------
+1. Open frontend URL
+2. Enter purpose/tone/length
+3. Click Generate Email
+4. Confirm subject/body appear
+
+If CORS error appears:
+  - verify Render env CLIENT_URL = https://nikhil1120.github.io
+  - redeploy backend on Render
+
+
+================================================================================
+PART 5: DEPLOY UPDATED CODE (AFTER YOU MAKE CHANGES)
+================================================================================
+
+When you change backend code (server/):
+---------------------------------------
+1. Test locally:
+     npm run server:dev
+2. Commit and push:
+     git add .
+     git commit -m "Update backend"
+     git push origin main
+3. Render auto-redeploys backend
+4. Test:
+     https://ai-email-generator-mqdy.onrender.com/api/health
+
+
+When you change frontend code (client/):
+----------------------------------------
+1. Test locally:
+     npm run client:dev
+2. Commit and push:
+     git add .
+     git commit -m "Update frontend"
+     git push origin main
+3. GitHub Actions auto-builds and deploys frontend
+4. Wait 1-3 minutes, then open:
+     https://nikhil1120.github.io/AI-Email-Generator/
+5. Hard refresh browser (Ctrl + F5) if old UI appears
+
+
+When you change BOTH backend and frontend:
+------------------------------------------
+1. Push once to main
+2. Render redeploys backend
+3. GitHub Actions redeploys frontend
+4. Test both URLs
+
+
+Manual re-run frontend deploy (without code push):
+--------------------------------------------------
+GitHub -> Actions -> Deploy GitHub Pages -> Run workflow
+
+
+================================================================================
+PART 6: URL AND ENVIRONMENT VARIABLE REFERENCE
+================================================================================
+
+LOCAL URLS
+----------
+Backend:        http://localhost:5001
+Health:         http://localhost:5001/api/health
+API docs:       http://localhost:5001/api-docs
+Frontend:       http://localhost:5173
+
+PRODUCTION URLS
+---------------
+Backend base:   https://ai-email-generator-mqdy.onrender.com
+Health:         https://ai-email-generator-mqdy.onrender.com/api/health
+API endpoint:   https://ai-email-generator-mqdy.onrender.com/api/generate-email
+Frontend:       https://nikhil1120.github.io/AI-Email-Generator/
+
+ENV VARIABLES
+---------------
+Backend (server/.env or Render):
+  PORT=5001
+  CLIENT_URL=http://localhost:5173                  (local)
+  CLIENT_URL=https://nikhil1120.github.io           (production)
+  GEMINI_API_KEY=your_key
+  GEMINI_MODEL=gemini-2.0-flash
+
+Frontend (client/.env or client/.env.production):
+  VITE_API_URL=http://localhost:5001/api                                    (local)
+  VITE_API_URL=https://ai-email-generator-mqdy.onrender.com/api              (production)
+
+
+================================================================================
+PART 7: COMMON ERRORS AND FIXES
+================================================================================
+
+1) Render build failed: "Missing script: build"
+   Fix: Build Command must be only "npm install" (not npm run build)
+
+2) Frontend still calls localhost in production
+   Fix: set VITE_API_URL in client/.env.production and push again
+
+3) GitHub Pages shows 404
+   Fix: Settings -> Pages -> Source = GitHub Actions, then rerun workflow
+
+4) GitHub Actions has no URL link
+   Fix: complete deploy job successfully and approve github-pages environment
+
+5) Blank page on GitHub Pages
+   Fix: ensure vite base is '/AI-Email-Generator/' in client/vite.config.js
+
+6) CORS error in browser
+   Fix: Render CLIENT_URL must be https://nikhil1120.github.io (no trailing path)
+
+7) npm run deploy not found
+   Fix: this project uses GitHub Actions deploy, not npm run deploy
+
+8) First Render request is slow
+   Fix: free Render service sleeps; first request may take 30-60 seconds
+
+
+================================================================================
+PART 8: QUICK COMMAND CHEATSHEET
+================================================================================
+
+Install:
+  npm install
+  npm --prefix client install
+  npm --prefix server install
+
+Run local backend:
+  npm run server:dev
+
+Run local frontend:
+  npm run client:dev
+
+Run both:
+  npm run dev
+
+Build frontend:
+  npm --prefix client run build
+
+Push updates:
+  git add .
+  git commit -m "your message"
+  git push origin main
+
+
+================================================================================
+END OF GUIDE
+================================================================================
